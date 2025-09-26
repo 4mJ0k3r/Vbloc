@@ -17,21 +17,21 @@ export const validate = (schemas: ValidationSchemas) => {
 
       // Validate query if schema provided
       if (schemas.query) {
-        req.query = schemas.query.parse(req.query);
+        req.query = schemas.query.parse(req.query) as any;
       }
 
       // Validate params if schema provided
       if (schemas.params) {
-        req.params = schemas.params.parse(req.params);
+        req.params = schemas.params.parse(req.params) as any; 
       }
 
       next();
-    } catch (error) {
-      if (error instanceof ZodError) {
-        const validationErrors = error.errors.map(err => ({
-          field: err.path.join('.'),
-          message: err.message,
-          code: err.code
+    } catch (err: any) {
+      if (err instanceof ZodError) {
+        const validationErrors = err.issues.map(issue => ({
+          field: issue.path.join('.'),
+          message: issue.message,
+          code: issue.code
         }));
 
         return res.status(400).json({
@@ -44,7 +44,7 @@ export const validate = (schemas: ValidationSchemas) => {
       }
 
       // Pass other errors to global error handler
-      next(error);
+      next(err);
     }
   };
 };
