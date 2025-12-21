@@ -1,37 +1,134 @@
 import { Request, Response, NextFunction } from 'express';
+import { verifyToken } from '../utils/jwt';
+import { logger } from '../utils/logger';
 
-// Placeholder auth middleware for Phase 2 implementation
-// TODO: Implement JWT verification in Phase 2
-export const authenticate = (req: Request, res: Response, next: NextFunction) => {
-  // For now, just pass through - no authentication required
-  // In Phase 2, this will:
-  // 1. Extract JWT token from Authorization header
-  // 2. Verify token signature and expiration
-  // 3. Decode user information and attach to req.user
-  // 4. Handle authentication errors appropriately
-  
-  next();
-};
+// Extend Express Request type to include user
+declare global {
+  namespace Express {
+    interface Request {
+      user?: {
+        id: string;
+        role: string;
+        username: string;
+      };
+    }
+  }
+}
 
-// Placeholder for role-based authorization
-// TODO: Implement role checking in Phase 2
-export const authorize = (roles: string[] = []) => {
-  return (req: Request, res: Response, next: NextFunction) => {
-    // For now, just pass through - no authorization required
-    // In Phase 2, this will:
-    // 1. Check if user is authenticated
-    // 2. Verify user has required role(s)
-    // 3. Return 403 if insufficient permissions
+/**
+ * Middleware that requires authentication
+ * Extracts Bearer token, verifies it, and attaches user to req.user
+ * Returns 401 on failure
+ */
+export const requireAuth = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const authHeader = req.headers.authorization;
+    
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      logger.warn({ 
+        ip: req.ip,
+        userAgent: req.get('User-Agent'),
+        path: req.path 
+      }, 'Missing or invalid authorization header');
+      
+      res.status(401).json({ 
+        error: 'Authentication required',
+        message: 'Please provide a valid Bearer token' 
+      });
+      return;
+    }
+
+    const token = authHeader.substring(7); // Remove 'Bearer ' prefix
+    
+    const payload = verifyToken(token);
+    
+    // Attach user info to request
+    req.user = {
+      id: payload.sub,
+      role: payload.role,
+      username: payload.username
+    };
+
+    logger.debug({ 
+      userId: payload.sub, 
+      username: payload.username,
+      path: req.path 
+    }, 'User authenticated successfully');
     
     next();
-  };
+  } catch (error) {
+    logger.warn({ 
+      error: error instanceof Error ? error.message : 'Unknown error',
+      ip: req.ip,
+      userAgent: req.get('User-Agent'),
+      path: req.path 
+    }, 'Authentication failed');
+    
+    const message = error instanceof Error && error.message === 'Token expired' 
+      ? 'Token has expired' 
+      : 'Invalid authentication token';
+    
+    res.status(401).json({ 
+      error: 'Authentication failed',
+      message 
+    });
+  }
 };
 
-// Placeholder for optional authentication
-// TODO: Implement optional auth in Phase 2
-export const optionalAuth = (req: Request, res: Response, next: NextFunction) => {
-  // For now, just pass through
-  // In Phase 2, this will attempt to authenticate but won't fail if no token
-  
-  next();
+/**
+ * Optional authentication middleware
+ * Attempts to authenticate but doesn't fail if no token is provided
+ * Useful for endpoints that work with or without authentication
+ */
+export const optionalAuth = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const authHeader = req.headers.authorization;
+    
+    // If no auth header, continue without authentication
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      logger.debug({ path: req.path }, 'No authentication provided, continuing without auth');
+      next();
+      return;
+    }
+
+    const token = authHeader.substring(7); // Remove 'Bearer ' prefix
+    
+    const payload = verifyToken(token);
+    
+    // Attach user info to request
+    req.user = {
+      id: payload.sub,
+      role: payload.role,
+      username: payload.username
+    };
+
+    logger.debug({ 
+      userId: payload.sub, 
+      username: payload.username,
+      path: req.path 
+    }, 'Optional authentication successful');
+    
+    next();
+  } catch (error) {
+    // For optional auth, we log the error but don't block the request
+    logger.debug({ 
+      error: error instanceof Error ? error.message : 'Unknown error',
+      path: req.path 
+    }, 'Optional authentication failed, continuing without auth');
+    
+    // Continue without authentication
+    next();
+  }
+};
+
+// Legacy authenticate function - kept for backward compatibility
+// Use requireAuth instead for new code
+export const authenticate = requireAuth;
+
+// Placeholder for role-based authorization - to be implemented later
+export const authorize = (roles: string[] = []) => {
+  return (req: Request, res: Response, next: NextFunction) => {
+    // TODO: Implement role checking
+    next();
+  };
 };

@@ -24,5 +24,110 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  // Relations
+  profile      Profile?
+
   @@map("users")
+}
+
+model Profile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  headline        String?
+  bio             String?
+  location        String?
+  yearsExperience Int?
+  links           Json?    // array of {label, url}
+  jobPrefs        Json?    // e.g. {remote: true, roles: ['fullstack']}
+  isPublic        Boolean  @default(false)
+  completeness    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills       Skill[]
+  experiences  Experience[]
+  projects     Project[]
+  education    Education[]
+
+  @@map("profiles")
+}
+
+model Skill {
+  id        String   @id @default(cuid())
+  profileId String
+  name      String
+  level     Int      // 1-5
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([profileId, name])
+  @@map("skills")
+}
+
+model Experience {
+  id        String    @id @default(cuid())
+  profileId String
+  title     String
+  company   String
+  startDate DateTime
+  endDate   DateTime?
+  current   Boolean   @default(false)
+  summary   String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([profileId, startDate(sort: Desc)])
+  @@map("experiences")
+}
+
+model Project {
+  id          String    @id @default(cuid())
+  profileId   String
+  name        String
+  role        String?
+  description String?
+  url         String?
+  startDate   DateTime?
+  endDate     DateTime?
+  highlights  Json?     // array of highlights
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([profileId])
+  @@map("projects")
+}
+
+model Education {
+  id        String   @id @default(cuid())
+  profileId String
+  school    String
+  degree    String?
+  field     String?
+  startYear Int?
+  endYear   Int?
+  grade     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([profileId])
+  @@map("education")
 }
