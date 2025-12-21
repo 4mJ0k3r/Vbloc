@@ -13,8 +13,9 @@ const config: Config = {
     extend: {
       colors: {
         primary: "#3B82F6", // blue-500
-        "background-light": "#F8FAFC", // slate-50
-        "background-dark": "#18181B", // zinc-900
+        "main_background-light": "#F4F2EE", // light beige
+        "background-light": "#FFFFFF", // white
+        "background-dark": "#18181B", 
       },
       fontFamily: {
         display: ["Sora", "sans-serif"],

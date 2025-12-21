@@ -7,9 +7,12 @@ import { Edit, LocationOn, WorkHistory } from "@mui/icons-material";
 import { useRouter } from "next/navigation";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 
-// MAIN COMPONENT
+/* ---------------- MAIN COMPONENT ---------------- */
 export default function UserProfile() {
   const [darkMode, setDarkMode] = useState(false);
+
+  const linkBlue =
+    "inline-flex items-center px-4 py-2 rounded-full bg-[#0A66C2] text-white text-sm font-medium hover:bg-[#004182] transition-colors";
 
   return (
     <div
@@ -17,37 +20,16 @@ export default function UserProfile() {
         "min-h-screen font-display antialiased transition-colors",
         darkMode
           ? "dark bg-[#1C1C1C] text-zinc-200"
-          : "bg-[#EFECE3] text-[#1F1F1F]"
+          : "bg-[#F4F2EE] text-[#1F1F1F]"
       )}
     >
       <div className="container mx-auto max-w-none p-4 sm:p-6 lg:p-8">
         <main className="w-full max-w-none mx-auto">
-
-          {/* TOP-LEFT BACK BUTTON */}
-          <BackButton />
-
-          <div className="flex gap-6 mt-10">
-
-            {/* LEFT SIDEBAR */}
-            <aside className="w-1/4 space-y-8">
-              <nav className="bg-[#EFECE3] rounded-lg shadow-md p-6 space-y-4">
-                {["Dashboard", "Profile", "Settings", "Logout"].map((item) => (
-                  <a
-                    key={item}
-                    href="#"
-                    className="block text-[#1F1F1F] hover:text-[#B57C4E] transition-colors duration-200"
-                  >
-                    {item}
-                  </a>
-                ))}
-              </nav>
-            </aside>
-
-            {/* RIGHT PANEL MAIN CONTENT */}
-            <section className="w-3/4 space-y-8">
-
+          <div className="flex gap-10 mt-12">
+            {/* Left Panel */}
+            <section className="w-2/3 space-y-10">
               {/* HEADER */}
-              <div className="bg-[#EFECE3] rounded-lg shadow-md relative hover:shadow-lg transition-shadow duration-200">
+              <div className="bg-background-light rounded-lg shadow-md relative">
                 <div className="relative h-48 md:h-56 rounded-t-lg">
                   <Image
                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDKarwrIUF-RZLktIRKtX-14_t6n26e0435vGmbOCzOFbxU7m5FjG_ZCYmAVCd_VDLy4hJskvgCplOhZTdq51vLeqqLA9B7WJAy2UYL9joQO0QBhTp25X-KDvqayf2ygH4xvB55Fn59aa0_4P-zLqjbz0oYAylPBOF0x98aVlZ6bQMx43pkqWkHKznv-EcpufjdIGP8XqMQfAx1aAu8sid0fdiSnEmbbhXFmi595K42s-l4_Hgqkk36LI8ZyXceyGFuivyh4KTlB0"
@@ -64,7 +46,7 @@ export default function UserProfile() {
                       alt="Sarah Johnson"
                       width={128}
                       height={128}
-                      className="rounded-full border-4 border-[#EFECE3] object-cover shadow-md"
+                      className="rounded-full border-4 border-background-light object-cover shadow-md"
                       unoptimized
                     />
                   </div>
@@ -72,39 +54,36 @@ export default function UserProfile() {
                   {/* EDIT BUTTON */}
                   <button
                     onClick={() => setDarkMode(!darkMode)}
-                    className="absolute top-4 right-4 bg-black/30 backdrop-blur-sm text-white font-semibold py-2 px-4 rounded-lg flex items-center gap-2 hover:bg-black/40 transition-colors"
+                    className="absolute top-4 right-4 bg-black/30 backdrop-blur-sm text-white py-2 px-4 rounded-lg flex items-center gap-2"
                   >
-                    <Edit className="text-xl" />
-                    <span>Edit Profile</span>
+                    <Edit />
+                    Edit Profile
                   </button>
                 </div>
 
                 {/* USER INFO */}
                 <div className="pt-20 pb-8 px-6 text-center">
-                  <h1 className="text-3xl font-bold text-[#1F1F1F]">Sarah Johnson</h1>
+                  <h1 className="text-3xl font-bold">Sarah Johnson</h1>
                   <p className="text-lg text-[#4A4A4A] mt-1">
                     Lead Frontend Developer at TechCorp
                   </p>
+
                   <p className="mt-4 text-[#555] max-w-2xl mx-auto">
-                    Passionate developer with 8+ years of experience in creating
-                    beautiful, responsive, and user-centric web applications.
-                    Specializing in modern JavaScript frameworks.
+                    Passionate developer with 8+ years of experience in building
+                    scalable, user-centric web applications.
                   </p>
 
                   {/* ICON ROW */}
-                  <div className="mt-6 flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-[#4A4A4A]">
+                  <div className="mt-6 flex flex-wrap justify-center items-center gap-4">
                     <div className="flex items-center gap-2">
                       <LocationOn fontSize="small" />
-                      <span>San Francisco, CA</span>
+                      San Francisco, CA
                     </div>
                     <div className="flex items-center gap-2">
                       <WorkHistory fontSize="small" />
-                      <span>8+ Years of Experience</span>
+                      8+ Years Experience
                     </div>
-                    <a
-                      href="#"
-                      className="flex items-center gap-2 text-[#B57C4E] hover:text-[#C4956E] hover:underline transition-colors"
-                    >
+                    <a href="#" className={linkBlue}>
                       GitHub
                     </a>
                   </div>
@@ -115,9 +94,9 @@ export default function UserProfile() {
               <Section title="Job Preferences">
                 <InfoRow icon="toggle_on" text="Open to Remote" />
                 <div className="flex items-start gap-3">
-                  <span className="material-icons-outlined text-[#B57C4E] mt-1">work</span>
+                  <span className="material-icons-outlined mt-1">work</span>
                   <div>
-                    <p className="font-semibold text-[#1F1F1F]">Preferred Roles</p>
+                    <p className="font-semibold">Preferred Roles</p>
                     <p className="text-[#555]">
                       Frontend Developer, UI Engineer, Full-Stack Developer
                     </p>
@@ -129,18 +108,18 @@ export default function UserProfile() {
               <Section title="Skills">
                 <div className="flex flex-wrap gap-2">
                   {[
-                    "JavaScript (ES6+)",
+                    "JavaScript",
                     "React",
                     "Vue.js",
                     "TypeScript",
                     "Tailwind CSS",
                     "Node.js",
-                    "HTML5 & CSS3",
+                    "HTML & CSS",
                     "Figma",
                   ].map((skill) => (
                     <span
                       key={skill}
-                      className="bg-[#B57C4E]/20 text-[#1F1F1F] font-medium py-1 px-3 rounded-full text-sm"
+                      className="bg-[#B57C4E]/20 px-3 py-1 rounded-full text-sm"
                     >
                       {skill}
                     </span>
@@ -153,16 +132,14 @@ export default function UserProfile() {
                 <Timeline
                   items={[
                     {
-                      period: "Jan 2020 - Present",
+                      period: "Jan 2020 – Present",
                       title: "Lead Frontend Developer, TechCorp",
-                      desc: "Leading the frontend team to build and maintain a scalable design system.",
-                      active: true,
+                      desc: "Leading frontend architecture and design systems.",
                     },
                     {
-                      period: "Jun 2017 - Dec 2019",
+                      period: "Jun 2017 – Dec 2019",
                       title: "Senior Software Engineer, Innovate Solutions",
-                      desc: "Developed customer-facing features for a high-traffic platform.",
-                      active: false,
+                      desc: "Built scalable frontend features.",
                     },
                   ]}
                 />
@@ -172,27 +149,37 @@ export default function UserProfile() {
               <Section title="Projects">
                 <Project
                   title="Project Canopy"
-                  desc="A collaborative code editor built with Vue.js and WebSockets."
+                  desc="Collaborative code editor with Vue & WebSockets."
+                  linkBlue={linkBlue}
                 />
                 <Project
                   title="DataViz Dashboard"
-                  desc="Financial analytics dashboard using D3.js and React."
+                  desc="Analytics dashboard using React & D3."
                   border
+                  linkBlue={linkBlue}
                 />
               </Section>
 
               {/* EDUCATION */}
               <Section title="Education">
-                <div>
-                  <p className="text-[#555] text-sm">2012 - 2016</p>
-                  <h3 className="font-semibold text-[#1F1F1F] mt-1">
-                    University of Technology
-                  </h3>
-                  <p className="text-[#555]">B.S. in Computer Science</p>
-                </div>
+                <p className="text-sm text-[#555]">2012 – 2016</p>
+                <h3 className="font-semibold mt-1">
+                  University of Technology
+                </h3>
+                <p className="text-[#555]">B.S. in Computer Science</p>
               </Section>
-
             </section>
+
+            {/* Right SIDEBAR */}
+            <aside className="w-1/4 space-y-4">
+              <nav className="bg-background-light rounded-lg shadow-md p-6 space-y-3">
+                {["Dashboard", "Profile", "Settings", "Logout"].map((item) => (
+                  <a key={item} href="#" className={linkBlue + " w-full justify-center"}>
+                    {item}
+                  </a>
+                ))}
+              </nav>
+            </aside>
           </div>
         </main>
       </div>
@@ -200,65 +187,33 @@ export default function UserProfile() {
   );
 }
 
-/* ------------- BACK BUTTON COMPONENT ------------- */
-function BackButton() {
-  const router = useRouter();
-
+/* ---------------- HELPERS ---------------- */
+function Section({ title, children }: any) {
   return (
-    <button
-      onClick={() => router.back()}
-      className="
-        fixed top-5 left-5
-        w-6 h-6
-        flex items-center justify-center
-        rounded-full
-        bg-[#EFECE3]
-        shadow-md
-        hover:bg-[#E6E0D9]
-        transition-all
-      "
-    >
-      <ArrowBackIosNewIcon className="text-[#1F1F1F] !w-2.5 !h-2.5" />
-    </button>
-  );
-}
-
-/* ------------- HELPER COMPONENTS ------------- */
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="bg-[#EFECE3] rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-200">
-      <h2 className="text-xl font-bold text-[#1F1F1F] mb-4">{title}</h2>
+    <div className="bg-background-light rounded-lg shadow-md p-6">
+      <h2 className="text-xl font-bold mb-4">{title}</h2>
       {children}
     </div>
   );
 }
 
-function InfoRow({ icon, text }: { icon: string; text: string }) {
+function InfoRow({ icon, text }: any) {
   return (
     <div className="flex items-center gap-3 mb-2">
-      <span className="material-icons-outlined text-[#B57C4E]">{icon}</span>
-      <span className="text-[#1F1F1F]">{text}</span>
+      <span className="material-icons-outlined">{icon}</span>
+      {text}
     </div>
   );
 }
 
-function Timeline({
-  items,
-}: {
-  items: { period: string; title: string; desc: string; active?: boolean }[];
-}) {
+function Timeline({ items }: any) {
   return (
-    <div className="space-y-6 border-l-2 border-[#B57C4E] ml-2">
-      {items.map((item, i) => (
+    <div className="space-y-6 border-l-2 ml-2">
+      {items.map((item: any, i: number) => (
         <div key={i} className="relative pl-8">
-          <div
-            className={cn(
-              "absolute -left-[9px] top-1 w-4 h-4 border-2 rounded-full",
-              "border-[#B57C4E] bg-[#EFECE3]"
-            )}
-          />
-          <p className="text-[#555] text-sm">{item.period}</p>
-          <h3 className="font-semibold text-[#1F1F1F] mt-1">{item.title}</h3>
+          <div className="absolute -left-[9px] top-1 w-4 h-4 rounded-full border-2 bg-background-light" />
+          <p className="text-sm text-[#555]">{item.period}</p>
+          <h3 className="font-semibold mt-1">{item.title}</h3>
           <p className="text-[#555] mt-2">{item.desc}</p>
         </div>
       ))}
@@ -266,15 +221,12 @@ function Timeline({
   );
 }
 
-function Project({ title, desc, border = false }: { title: string; desc: string; border?: boolean }) {
+function Project({ title, desc, border = false, linkBlue }: any) {
   return (
-    <div className={border ? "border-t border-[#B57C4E] pt-6 mt-6" : "mt-4"}>
-      <h3 className="font-semibold text-[#1F1F1F]">{title}</h3>
+    <div className={border ? "border-t pt-6 mt-6" : "mt-4"}>
+      <h3 className="font-semibold">{title}</h3>
       <p className="text-[#555] mt-1">{desc}</p>
-      <a
-        href="#"
-        className="text-sm text-[#B57C4E] hover:text-[#C4956E] hover:underline mt-2 inline-block transition-colors"
-      >
+      <a href="#" className={linkBlue + " mt-3"}>
         View Project →
       </a>
     </div>
