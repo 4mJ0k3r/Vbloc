@@ -1,0 +1,285 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  DEVELOPER
+  RECRUITER
+}
+
+enum CandidateStatus {
+  SAVED
+  CONTACTED
+  INTERVIEWING
+  OFFERED
+  HIRED
+  REJECTED
+  ARCHIVED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  username     String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  profile         Profile?
+  savedCandidates SavedCandidate[] @relation("RecruiterSaves")
+
+  @@map("users")
+}
+
+model Profile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  headline        String?
+  bio             String?
+  location        String?
+  yearsExperience Int?
+  links           Json?    // array of {label, url}
+  jobPrefs        Json?    // e.g. {remote: true, roles: ['fullstack']}
+  isPublic        Boolean  @default(false)
+  completeness    Int      @default(0)
+  hireableScore   Int?     // 0-100 AI-computed hire-ability score
+  targetRoleId    String?  // Reference to target RoleTemplate
+  lastScoredAt    DateTime? // When AI last computed scores
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skills        Skill[]
+  experiences   Experience[]
+  projects      Project[]
+  education     Education[]
+  platformStats PlatformStats?
+  axisScores    AxisScore[]
+  interviews    Interview[]
+  savedBy       SavedCandidate[]  @relation("SavedInCRM")
+
+  @@map("profiles")
+}
+
+// ============================================
+// PHASE 2: Platform Integration Models
+// ============================================
+
+model PlatformStats {
+  id              String   @id @default(cuid())
+  profileId       String   @unique
+
+  // GitHub Stats
+  githubUsername  String?
+  githubConnected Boolean  @default(false)
+  githubStars     Int      @default(0)
+  githubRepos     Int      @default(0)
+  githubFollowers Int      @default(0)
+  githubContribs  Int      @default(0)
+  githubLanguages Json?    // e.g. {TypeScript: 50, Python: 30, JavaScript: 20}
+
+  // LeetCode Stats
+  leetcodeUsername  String?
+  leetcodeConnected Boolean @default(false)
+  leetcodeSolved    Int     @default(0)
+  leetcodeEasy      Int     @default(0)
+  leetcodeMedium    Int     @default(0)
+  leetcodeHard      Int     @default(0)
+  leetcodeRanking   Int?
+
+  // Codeforces Stats
+  codeforcesHandle    String?
+  codeforcesConnected Boolean @default(false)
+  codeforcesRating    Int?
+  codeforcesMaxRating Int?
+  codeforcesRank      String?
+
+  lastSyncedAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("platform_stats")
+}
+
+// ============================================
+// PHASE 2: AI Scoring Models
+// ============================================
+
+model RoleTemplate {
+  id          String   @id @default(cuid())
+  name        String   @unique  // e.g., "Frontend Engineer", "Backend Engineer"
+  slug        String   @unique  // e.g., "frontend-engineer"
+  description String?
+  axes        Json     // Array of {key, label, weight, description}
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("role_templates")
+}
+
+model AxisScore {
+  id         String   @id @default(cuid())
+  profileId  String
+  axisKey    String   // e.g., "ui_ux", "system_design", "javascript"
+  axisLabel  String   // Human readable: "UI/UX", "System Design"
+  score      Int      // 0-100
+  confidence Float    @default(0)  // 0-1, how confident the AI is
+  reasoning  String?  // AI explanation for the score
+  computedAt DateTime @default(now())
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, axisKey])
+  @@index([profileId])
+  @@map("axis_scores")
+}
+
+// ============================================
+// PHASE 2: AI Interview Models
+// ============================================
+
+enum InterviewStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Interview {
+  id            String          @id @default(cuid())
+  profileId     String
+  type          String          // "technical", "behavioral", "system_design"
+  status        InterviewStatus @default(PENDING)
+  questions     Json?           // Array of questions asked
+  transcript    Json?           // Full conversation transcript
+  aiGrade       Int?            // 0-100
+  aiFeedback    String?         // AI summary feedback
+  duration      Int?            // Duration in seconds
+  startedAt     DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, status])
+  @@map("interviews")
+}
+
+model Skill {
+  id        String   @id @default(cuid())
+  profileId String
+  name      String
+  level     Int      // 1-5
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([profileId, name])
+  @@map("skills")
+}
+
+model Experience {
+  id        String    @id @default(cuid())
+  profileId String
+  title     String
+  company   String
+  startDate DateTime
+  endDate   DateTime?
+  current   Boolean   @default(false)
+  summary   String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([profileId, startDate(sort: Desc)])
+  @@map("experiences")
+}
+
+model Project {
+  id          String    @id @default(cuid())
+  profileId   String
+  name        String
+  role        String?
+  description String?
+  url         String?
+  startDate   DateTime?
+  endDate     DateTime?
+  highlights  Json?     // array of highlights
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([profileId])
+  @@map("projects")
+}
+
+model Education {
+  id        String   @id @default(cuid())
+  profileId String
+  school    String
+  degree    String?
+  field     String?
+  startYear Int?
+  endYear   Int?
+  grade     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  // Indexes
+  @@index([profileId])
+  @@map("education")
+}
+
+// ============================================
+// PHASE 3: Recruiter CRM Models
+// ============================================
+
+model SavedCandidate {
+  id          String          @id @default(cuid())
+  recruiterId String
+  profileId   String
+  notes       String?         // Private notes from recruiter
+  status      CandidateStatus @default(SAVED)
+  tags        Json?           // Array of custom tags like ["senior", "remote"]
+  addedAt     DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  // Relations
+  recruiter User    @relation("RecruiterSaves", fields: [recruiterId], references: [id], onDelete: Cascade)
+  profile   Profile @relation("SavedInCRM", fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([recruiterId, profileId])
+  @@index([recruiterId, status])
+  @@map("saved_candidates")
+}

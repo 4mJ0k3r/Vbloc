@@ -1,0 +1,18 @@
+model SavedCandidate {
+  id          String          @id @default(cuid())
+  recruiterId String
+  profileId   String
+  notes       String?         // Private notes from recruiter
+  status      CandidateStatus @default(SAVED)
+  tags        Json?           // Array of custom tags like ["senior", "remote"]
+  addedAt     DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  // Relations
+  recruiter User    @relation("RecruiterSaves", fields: [recruiterId], references: [id], onDelete: Cascade)
+  profile   Profile @relation("SavedInCRM", fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([recruiterId, profileId])
+  @@index([recruiterId, status])
+  @@map("saved_candidates")
+}
